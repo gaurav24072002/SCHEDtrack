@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct ScheduleView: View {
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \ScheduleItem.dayOfWeek) private var scheduleItems: [ScheduleItem]
 
     @State private var showingAddSheet = false
@@ -22,7 +23,7 @@ struct ScheduleView: View {
             }
             .navigationTitle("Schedule")
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .primaryAction) {
                     Button(action: { showingAddSheet = true }) {
                         Image(systemName: "plus")
                     }
@@ -56,7 +57,7 @@ struct ScheduleView: View {
 
     private var listView: some View {
         List {
-            ForEach(DayOfWeek.allDays, id: \.self) { day in
+            ForEach(DayOfWeek.allCases, id: \.self) { day in
                 if let items = groupedItems[day], !items.isEmpty {
                     Section(header: DayHeader(day: day)) {
                         ForEach(items) { item in
@@ -108,23 +109,18 @@ struct ScheduleItemRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            // Time display
             VStack(alignment: .leading, spacing: 2) {
-                Text(formatTime(item.startTime.time))
+                Text(item.startDisplayTime)
                     .font(.subheadline)
                     .fontWeight(.medium)
-
-                if let endTime = item.endTime {
-                    Text(formatTime(endTime.time))
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
+                Text(item.endDisplayTime)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
             .frame(width: 50)
 
-            // Color indicator
             Rectangle()
-                .fill(item.color.swiftUIColor)
+                .fill(item.color)
                 .frame(width: 4)
 
             // Content
@@ -152,14 +148,11 @@ struct ScheduleItemRow: View {
         .padding(.vertical, 4)
     }
 
-    private func formatTime(_ time: TimeInterval) -> String {
-        let hours = Int(time) / 60
-        let minutes = Int(time) % 60
-        return String(format: "%02d:%02d", hours, minutes)
-    }
+
 }
 
 struct AddScheduleItemView: View {
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage("newScheduleTitle") private var title = ""
@@ -184,7 +177,7 @@ struct AddScheduleItemView: View {
 
                 Section(header: Text("Day of Week")) {
                     Picker("Day", selection: $selectedDay) {
-                        ForEach(DayOfWeek.allDays, id: \.self) { day in
+                        ForEach(DayOfWeek.allCases, id: \.self) { day in
                             Text(day.fullDisplayName).tag(day)
                         }
                     }
@@ -224,7 +217,7 @@ struct AddScheduleItemView: View {
 
                 Section(header: Text("Color")) {
                     Picker("Color", selection: $selectedColor) {
-                        ForEach(ScheduleColor.allColors, id: \.self) { color in
+                        ForEach(ScheduleColor.allCases, id: \.self) { color in
                             HStack {
                                 Circle()
                                     .fill(color.swiftUIColor)
@@ -276,23 +269,16 @@ struct AddScheduleItemView: View {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else { return }
 
-        var timeComponents = DateComponents()
-        timeComponents.hour = startTimeHour
-        timeComponents.minute = startTimeMinute
-        let startTime = timeComponents.timeIntervalSince Noon
-
-        var endComponents = DateComponents()
-        endComponents.hour = endTimeHour
-        endComponents.minute = endTimeMinute
-        let endTime = endComponents.timeIntervalSinceNoon
+        let startMinutes = startTimeHour * 60 + startTimeMinute
+        let endMinutes = endTimeHour * 60 + endTimeMinute
 
         let scheduleItem = ScheduleItem(
             title: trimmedTitle,
             description: description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : description,
-            startTime: StartTime(startTime),
-            endTime: EndTime(endTime),
+            startTime: startMinutes,
+            endTime: endMinutes,
             dayOfWeek: selectedDay,
-            color: selectedColor,
+            color: selectedColor.rawValue,
             isRecurring: isRecurring
         )
 
@@ -303,7 +289,7 @@ struct AddScheduleItemView: View {
 }
 
 struct EditScheduleItemView: View {
-    @Binding var scheduleItem: ScheduleItem
+    @Bindable var scheduleItem: ScheduleItem
     @Environment(\.dismiss) private var dismiss
 
     @State private var title: String
@@ -317,15 +303,15 @@ struct EditScheduleItemView: View {
     @State private var isRecurring: Bool
 
     init(scheduleItem: ScheduleItem) {
-        self._scheduleItem = Binding(get: { scheduleItem }, set: { _ in })
+        self.scheduleItem = scheduleItem
         _title = State(initialValue: scheduleItem.title)
         _description = State(initialValue: scheduleItem.description ?? "")
         _selectedDay = State(initialValue: scheduleItem.dayOfWeek)
-        _startTimeHour = State(initialValue: Int(scheduleItem.startTime.time) / 60)
-        _startTimeMinute = State(initialValue: Int(scheduleItem.startTime.time) % 60)
-        _endTimeHour = State(initialValue: scheduleItem.endTime.map { Int($0.time) / 60 } ?? 0)
-        _endTimeMinute = State(initialValue: scheduleItem.endTime.map { Int($0.time) % 60} ?? 0)
-        _selectedColor = State(initialValue: scheduleItem.color)
+        _startTimeHour = State(initialValue: scheduleItem.startTimeMinutes / 60)
+        _startTimeMinute = State(initialValue: scheduleItem.startTimeMinutes % 60)
+        _endTimeHour = State(initialValue: scheduleItem.endTimeMinutes / 60)
+        _endTimeMinute = State(initialValue: scheduleItem.endTimeMinutes % 60)
+        _selectedColor = State(initialValue: ScheduleColor(rawValue: scheduleItem.colorRawValue) ?? .blue)
         _isRecurring = State(initialValue: scheduleItem.isRecurring)
     }
 
@@ -340,7 +326,7 @@ struct EditScheduleItemView: View {
 
                 Section(header: Text("Day of Week")) {
                     Picker("Day", selection: $selectedDay) {
-                        ForEach(DayOfWeek.allDays, id: \.self) { day in
+                        ForEach(DayOfWeek.allCases, id: \.self) { day in
                             Text(day.fullDisplayName).tag(day)
                         }
                     }
@@ -348,7 +334,7 @@ struct EditScheduleItemView: View {
 
                 Section(header: Text("Color")) {
                     Picker("Color", selection: $selectedColor) {
-                        ForEach(ScheduleColor.allColors, id: \.self) { color in
+                        ForEach(ScheduleColor.allCases, id: \.self) { color in
                             HStack {
                                 Circle()
                                     .fill(color.swiftUIColor)
@@ -381,7 +367,7 @@ struct EditScheduleItemView: View {
         scheduleItem.title = title
         scheduleItem.description = description.isEmpty ? nil : description
         scheduleItem.dayOfWeek = selectedDay
-        scheduleItem.color = selectedColor
+        scheduleItem.colorRawValue = selectedColor.rawValue
         scheduleItem.isRecurring = isRecurring
         dismiss()
     }
@@ -395,10 +381,6 @@ enum ScheduleColor: String, CaseIterable, Codable {
     case purple = "Purple"
     case pink = "Pink"
     case yellow = "Yellow"
-
-    static var allColors: [ScheduleColor] {
-        return [.blue, .green, .orange, .red, .purple, .pink, .yellow]
-    }
 
     var swiftUIColor: Color {
         switch self {

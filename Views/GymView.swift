@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct GymView: View {
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \GymSession.dayOfWeek) private var gymSessions: [GymSession]
 
     @State private var showingAddSheet = false
@@ -28,7 +29,7 @@ struct GymView: View {
             }
             .navigationTitle("Gym Schedule")
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .primaryAction) {
                     HStack(spacing: 8) {
                         Text("\(completedCount)/\(gymSessions.count)")
                             .font(.caption)
@@ -69,7 +70,7 @@ struct GymView: View {
     private var listView: some View {
         List {
             Section(header: workoutProgressHeader) {
-                ForEach(DayOfWeek.allDays, id: \.self) { day in
+                ForEach(DayOfWeek.allCases, id: \.self) { day in
                     if let sessions = groupedSessions[day], !sessions.isEmpty {
                         SessionCard(session: sessions.first!)
                             .padding(.vertical, 4)
@@ -96,7 +97,7 @@ struct GymView: View {
 }
 
 struct SessionCard: View {
-    @Binding var session: GymSession
+    @Bindable var session: GymSession
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -236,6 +237,7 @@ struct ExerciseRow: View {
 }
 
 struct AddGymSessionView: View {
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage("newGymName") private var name = ""
@@ -262,7 +264,7 @@ struct AddGymSessionView: View {
                     TextField("Workout name", text: $name)
 
                     Picker("Type", selection: $selectedType) {
-                        ForEach(WorkoutType.allValues, id: \.self) { type in
+                        ForEach(WorkoutType.allCases, id: \.self) { type in
                             HStack {
                                 Image(systemName: type.symbol)
                                 Text(type.rawValue)
@@ -272,7 +274,7 @@ struct AddGymSessionView: View {
                     }
 
                     Picker("Intensity", selection: $selectedIntensity) {
-                        ForEach(Intensity.allValues, id: \.self) { intensity in
+                        ForEach(Intensity.allCases, id: \.self) { intensity in
                             HStack {
                                 Image(systemName: intensity.symbol)
                                 Text(intensity.rawValue.capitalized)
@@ -284,7 +286,7 @@ struct AddGymSessionView: View {
 
                 Section(header: Text("Day of Week")) {
                     Picker("Day", selection: $selectedDay) {
-                        ForEach(DayOfWeek.allDays, id: \.self) { day in
+                        ForEach(DayOfWeek.allCases, id: \.self) { day in
                             Text(day.fullDisplayName).tag(day)
                         }
                     }
@@ -297,50 +299,20 @@ struct AddGymSessionView: View {
                 }
 
                 Section(header: Text("Exercises"), footer: Text("Add specific exercises for this workout")) {
-                    List(exercises, id: \.id) { exercise in
+                    ForEach(exercises) { exercise in
                         HStack {
-                            TextField("Exercise name", text: $exercise.name)
-                                .textFieldStyle(.plain)
-
+                            Text(exercise.name)
                             Spacer()
-
-                            VStack(alignment: .trailing, spacing: 4) {
-                                HStack {
-                                    Text("\(exercise.sets)")
-                                        .frame(width: 40)
-                                    Text("sets")
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
-                                }
-
-                                HStack {
-                                    Text("\(exercise.reps)")
-                                        .frame(width: 40)
-                                    Text("reps")
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
-                                }
-
-                                if let notes = exercise.notes {
-                                    HStack {
-                                        TextField("", text: $exercise.notes!)
-                                            .frame(width: 100)
-                                            .textFieldStyle(.plain)
-                                    }
-                                }
-                            }
-
+                            Text("\(exercise.sets)×\(exercise.reps)")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
                             Button(role: .destructive) {
-                                withAnimation {
-                                    exercises.removeAll { $0.id == exercise.id }
-                                }
-                            } {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundColor(.red)
+                                withAnimation { exercises.removeAll { $0.id == exercise.id } }
+                            } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundColor(.red)
                             }
                         }
                     }
-
                     Button(action: { showingAddExercise = true }) {
                         Label("Add Exercise", systemImage: "plus")
                     }
@@ -428,7 +400,7 @@ struct AddExerciseView: View {
 
                     TextField("Reps (e.g., 8-12, 30s)", text: $reps)
 
-                    TextField("Notes", text: $notes)
+                    TextField("Notes", text: Binding(get: { notes ?? "" }, set: { notes = $0.isEmpty ? nil : $0 }))
                 }
             }
             .navigationTitle("Add Exercise")
@@ -450,7 +422,7 @@ struct AddExerciseView: View {
 }
 
 struct EditGymSessionView: View {
-    @Binding var gymSession: GymSession
+    @Bindable var gymSession: GymSession
     @Environment(\.dismiss) private var dismiss
 
     @State private var name: String
@@ -460,7 +432,7 @@ struct EditGymSessionView: View {
     @State private var duration: Int
 
     init(gymSession: GymSession) {
-        self._gymSession = Binding(get: { gymSession }, set: { _ in })
+        self.gymSession = gymSession
         _name = State(initialValue: gymSession.name)
         _selectedType = State(initialValue: gymSession.type)
         _selectedIntensity = State(initialValue: gymSession.intensity)
@@ -475,7 +447,7 @@ struct EditGymSessionView: View {
                     TextField("Name", text: $name)
 
                     Picker("Type", selection: $selectedType) {
-                        ForEach(WorkoutType.allValues, id: \.self) { type in
+                        ForEach(WorkoutType.allCases, id: \.self) { type in
                             HStack {
                                 Image(systemName: type.symbol)
                                 Text(type.rawValue)
@@ -485,7 +457,7 @@ struct EditGymSessionView: View {
                     }
 
                     Picker("Intensity", selection: $selectedIntensity) {
-                        ForEach(Intensity.allValues, id: \.self) { intensity in
+                        ForEach(Intensity.allCases, id: \.self) { intensity in
                             HStack {
                                 Image(systemName: intensity.symbol)
                                 Text(intensity.rawValue.capitalized)
@@ -497,7 +469,7 @@ struct EditGymSessionView: View {
 
                 Section(header: Text("Day of Week")) {
                     Picker("Day", selection: $selectedDay) {
-                        ForEach(DayOfWeek.allDays, id: \.self) { day in
+                        ForEach(DayOfWeek.allCases, id: \.self) { day in
                             Text(day.fullDisplayName).tag(day)
                         }
                     }

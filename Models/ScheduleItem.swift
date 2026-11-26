@@ -1,14 +1,16 @@
 import Foundation
+import SwiftUI
 import SwiftData
 
 @Model
 final class ScheduleItem {
     var title: String
     var description: String?
-    var startTime: DateComponents
-    var endTime: DateComponents
+    var startTimeMinutes: Int
+    var endTimeMinutes: Int
     var dayOfWeek: DayOfWeek
-    var color: Color
+    var isCompleted: Bool = false
+    var colorRawValue: String
     var isRecurring: Bool
 
     @Relationship(deleteRule: .cascade)
@@ -17,33 +19,38 @@ final class ScheduleItem {
     init(
         title: String,
         description: String? = nil,
-        startTime: DateComponents,
-        endTime: DateComponents,
+        startTime: Int,
+        endTime: Int,
         dayOfWeek: DayOfWeek,
-        color: Color = .blue,
+        color: String = "Blue",
         isRecurring: Bool = true
     ) {
         self.title = title
         self.description = description
-        self.startTime = startTime
-        self.endTime = endTime
+        self.startTimeMinutes = startTime
+        self.endTimeMinutes = endTime
         self.dayOfWeek = dayOfWeek
-        self.color = color
+        self.colorRawValue = color
         self.isRecurring = isRecurring
+        self.isCompleted = false
         self.reminders = []
     }
 
+    var color: Color {
+        ScheduleColor(rawValue: colorRawValue)?.swiftUIColor ?? .blue
+    }
+
     var startDisplayTime: String {
-        formatTime(startTime)
+        formatTime(startTimeMinutes)
     }
 
     var endDisplayTime: String {
-        formatTime(endTime)
+        formatTime(endTimeMinutes)
     }
 
-    private func formatTime(_ components: DateComponents) -> String {
-        let hour = components.hour ?? 0
-        let minute = components.minute ?? 0
+    private func formatTime(_ minutes: Int) -> String {
+        let hour = minutes / 60
+        let minute = minutes % 60
         return String(format: "%02d:%02d", hour, minute)
     }
 }
@@ -67,6 +74,15 @@ enum DayOfWeek: Int, CaseIterable, Codable {
         case .saturday: return "Sat"
         case .sunday: return "Sun"
         }
+    }
+
+    static var allDays: [DayOfWeek] { DayOfWeek.allCases }
+
+    static var today: DayOfWeek {
+        let weekday = Calendar.current.component(.weekday, from: Date())
+        // Calendar weekday: 1=Sun, 2=Mon... -> DayOfWeek: 1=Mon...7=Sun
+        let mapping: [Int: DayOfWeek] = [1: .sunday, 2: .monday, 3: .tuesday, 4: .wednesday, 5: .thursday, 6: .friday, 7: .saturday]
+        return mapping[weekday] ?? .monday
     }
 
     var fullDisplayName: String {

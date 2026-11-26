@@ -61,12 +61,12 @@ final class JournalEntry {
             return "\(days) days ago"
         } else {
             let weeks = days / 7
-            return weeks == 1 ? "1 week ago" : "\($weeklyWeeks) weeks ago"
+            return weeks == 1 ? "1 week ago" : "\(weeks) weeks ago"
         }
     }
 }
 
-enum Mood: String, Codable {
+enum Mood: String, CaseIterable, Codable {
     case happy = "😊"
     case good = "🙂"
     case neutral = "😐"

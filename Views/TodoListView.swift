@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 
 struct TodoListView: View {
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \Todo.createdAt, order: .reverse) private var todos: [Todo]
-    @Query(filter: PredicateBuilder<Todo> { $0.isCompleted == false }, sort: \Todo.priority, order: .forward) private var activeTodos: [Todo]
-    @Query(filter: PredicateBuilder<Todo> { $0.isCompleted == true }, sort: \Todo.completedAt, order: .reverse) private var completedTodos: [Todo]
+    @Query(filter: #Predicate<Todo> { $0.isCompleted == false }, sort: \Todo.priority, order: .forward) private var activeTodos: [Todo]
+    @Query(filter: #Predicate<Todo> { $0.isCompleted == true }, sort: \Todo.completedAt, order: .reverse) private var completedTodos: [Todo]
     @AppStorage("showCompletedTodos") private var showCompleted = false
 
     @State private var showingAddSheet = false
@@ -27,7 +28,7 @@ struct TodoListView: View {
             }
             .navigationTitle("To-Do List")
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .primaryAction) {
                     HStack {
                         Picker("Filter", selection: $filterPriority) {
                             Text("All").tag(nil as Priority?)
@@ -134,7 +135,7 @@ struct TodoListView: View {
 }
 
 struct TodoRowView: View {
-    @Binding var todo: Todo
+    @Bindable var todo: Todo
 
     var body: some View {
         HStack(spacing: 12) {
@@ -211,6 +212,7 @@ struct PriorityBadge: View {
 }
 
 struct AddTodoView: View {
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage("newTodoTitle") private var title = ""
@@ -241,7 +243,10 @@ struct AddTodoView: View {
                 }
 
                 Section(header: Text("Due Date")) {
-                    DatePicker("Select due date", selection: $selectedDueDate, in: Date()..., displayedComponents: .date)
+                    Toggle("Has due date", isOn: Binding(get: { selectedDueDate != nil }, set: { if $0 { selectedDueDate = Date() } else { selectedDueDate = nil } }))
+                    if let dueDate = selectedDueDate {
+                        DatePicker("Select due date", selection: Binding(get: { dueDate }, set: { selectedDueDate = $0 }), displayedComponents: .date)
+                    }
                 }
             }
             .navigationTitle("New Task")

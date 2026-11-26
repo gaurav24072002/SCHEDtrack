@@ -5,7 +5,7 @@ class AppModel: ObservableObject {
     @MainActor
     static let container = try! ModelContainer(
         for: Todo.self, ScheduleItem.self, GymSession.self, Exercise.self, JournalEntry.self, Reminder.self,
-        configurations: ModelConfiguration.schemaVersion(1)
+        configurations: ModelConfiguration(isStoredInMemoryOnly: false)
     )
 
     let modelContext: ModelContext
@@ -14,32 +14,32 @@ class AppModel: ObservableObject {
         self.modelContext = context
     }
 
-    func fetchTodos() async throws -> [Todo] {
+    func fetchTodos() throws -> [Todo] {
         let descriptor = FetchDescriptor<Todo>(sortDescriptors: [SortDescriptor(\Todo.createdAt, order: .reverse)])
-        return try await modelContext.fetch(descriptor)
+        return try modelContext.fetch(descriptor)
     }
 
-    func fetchScheduleItems() async throws -> [ScheduleItem] {
+    func fetchScheduleItems() throws -> [ScheduleItem] {
         let descriptor = FetchDescriptor<ScheduleItem>(sortDescriptors: [SortDescriptor(\ScheduleItem.dayOfWeek)])
-        return try await modelContext.fetch(descriptor)
+        return try modelContext.fetch(descriptor)
     }
 
-    func fetchGymSessions() async throws -> [GymSession] {
+    func fetchGymSessions() throws -> [GymSession] {
         let descriptor = FetchDescriptor<GymSession>(sortDescriptors: [SortDescriptor(\GymSession.dayOfWeek)])
-        return try await modelContext.fetch(descriptor)
+        return try modelContext.fetch(descriptor)
     }
 
-    func fetchJournalEntries() async throws -> [JournalEntry] {
+    func fetchJournalEntries() throws -> [JournalEntry] {
         let descriptor = FetchDescriptor<JournalEntry>(sortDescriptors: [SortDescriptor(\JournalEntry.createdAt, order: .reverse)])
-        return try await modelContext.fetch(descriptor)
+        return try modelContext.fetch(descriptor)
     }
 
-    func fetchReminders() async throws -> [Reminder] {
+    func fetchReminders() throws -> [Reminder] {
         let descriptor = FetchDescriptor<Reminder>(
-            predicates: [PredicateBuilder<Reminder> { !$0.isDelivered }],
+            predicate: #Predicate<Reminder> { !$0.isDelivered },
             sortDescriptors: [SortDescriptor(\Reminder.triggerTime, order: .forward)]
         )
-        return try await modelContext.fetch(descriptor)
+        return try modelContext.fetch(descriptor)
     }
 
     func save() throws {
