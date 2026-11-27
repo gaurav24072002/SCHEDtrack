@@ -11,7 +11,7 @@
    sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
    ```
 
-## Build & Run
+## Build & Run (on your Mac)
 1. Double-click `SCHEDtrack.xcodeproj` to open in Xcode
 2. Select **My Mac** as destination (top toolbar)
 3. Press **⌘R** (or Product → Run) to build and launch
@@ -25,6 +25,48 @@
 ```bash
 xcodebuild -project SCHEDtrack.xcodeproj -scheme SCHEDtrack -configuration Release build
 open ~/Library/Developer/Xcode/DerivedData/SCHEDtrack-*/Build/Products/Release/SCHEDtrack.app
+```
+
+## Create a .DMG for Distribution to Other Macs
+
+### One-command DMG (recommended)
+```bash
+./create-dmg.sh
+```
+This builds Release, creates `SCHEDtrack-1.0.dmg` with the app + Applications shortcut. Share the `.dmg` file — recipients double-click it and drag SCHEDtrack to Applications.
+
+### Manual DMG via Xcode
+1. In Xcode: **Product → Archive**
+2. Organizer → **Distribute App → Copy App** → save `SCHEDtrack.app` to Desktop
+3. In Terminal:
+   ```bash
+   mkdir -p /tmp/SCHEDtrack-dmg && cp -R ~/Desktop/SCHEDtrack.app /tmp/SCHEDtrack-dmg/
+   ln -s /Applications /tmp/SCHEDtrack-dmg/Applications
+   hdiutil create -volname "SCHEDtrack" -srcfolder /tmp/SCHEDtrack-dmg -ov -format UDZO ~/Desktop/SCHEDtrack-1.0.dmg
+   ```
+
+### Manual DMG via create-dmg tool (nicer UI)
+```bash
+brew install create-dmg
+create-dmg --volname "SCHEDtrack" --window-size 600 400 --icon-size 100 \
+  --app-drop-link 450 185 --icon "SCHEDtrack.app" 150 185 \
+  "SCHEDtrack-1.0.dmg" "/path/to/SCHEDtrack.app"
+```
+
+### Code Signing & Notarization (for smooth install on other Macs)
+Without signing, other Macs will show "unidentified developer" — users must **right-click → Open** on first launch.
+
+To avoid that, sign with an Apple Developer account ($99/year):
+```bash
+# 1. Sign the app
+codesign --deep --force --verify --verbose --sign "Developer ID Application: Your Name (TEAMID)" SCHEDtrack.app
+
+# 2. Create DMG and sign it
+codesign --sign "Developer ID Application: Your Name (TEAMID)" SCHEDtrack-1.0.dmg
+
+# 3. Notarize (required for macOS 10.15+)
+xcrun notarytool submit SCHEDtrack-1.0.dmg --apple-id "your@apple.id" --team-id TEAMID --password "app-specific-password" --wait
+xcrun stapler staple SCHEDtrack-1.0.dmg
 ```
 
 ## Features
