@@ -13,28 +13,26 @@ struct ScheduleView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if scheduleItems.isEmpty {
-                    emptyStateView
-                } else {
-                    listView
+        Group {
+            if scheduleItems.isEmpty {
+                emptyStateView
+            } else {
+                listView
+            }
+        }
+        .navigationTitle("Schedule")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(action: { showingAddSheet = true }) {
+                    Image(systemName: "plus")
                 }
             }
-            .navigationTitle("Schedule")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button(action: { showingAddSheet = true }) {
-                        Image(systemName: "plus")
-                    }
-                }
-            }
-            .sheet(isPresented: $showingAddSheet) {
-                AddScheduleItemView()
-            }
-            .sheet(item: $editingItem) { item in
-                EditScheduleItemView(scheduleItem: item)
-            }
+        }
+        .sheet(isPresented: $showingAddSheet) {
+            AddScheduleItemView()
+        }
+        .sheet(item: $editingItem) { item in
+            EditScheduleItemView(scheduleItem: item)
         }
     }
 
@@ -155,8 +153,8 @@ struct AddScheduleItemView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage("newScheduleTitle") private var title = ""
-    @AppStorage("newScheduleDescription") private var itemDescription = ""
+    @State private var title = ""
+    @State private var itemDescription = ""
     @State private var selectedDay: DayOfWeek = .monday
     @State private var startTimeHour = 9
     @State private var startTimeMinute = 0

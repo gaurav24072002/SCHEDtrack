@@ -17,51 +17,58 @@ struct TodoListView: View {
         return activeTodos.filter { $0.priority == priority }
     }
 
+    @State private var showClearCompletedDialog = false
+
     var body: some View {
-        NavigationStack {
-            Group {
-                if todos.isEmpty {
-                    emptyStateView
-                } else {
-                    listView
-                }
+        Group {
+            if todos.isEmpty {
+                emptyStateView
+            } else {
+                listView
             }
-            .navigationTitle("To-Do List")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    HStack {
-                        Picker("Filter", selection: $filterPriority) {
-                            Text("All").tag(nil as Priority?)
-                            Text("High").tag(Priority.high as Priority?)
-                            Text("Medium").tag(Priority.medium as Priority?)
-                            Text("Low").tag(Priority.low as Priority?)
-                        }
-                        .pickerStyle(.segmented)
-
-                        Button(action: toggleShowCompleted) {
-                            Image(systemName: showCompleted ? "checkmark.circle.fill" : "checkmark.circle")
-                        }
-
-                        Button(action: { showingAddSheet = true }) {
-                            Image(systemName: "plus")
-                        }
-                    }
-                }
-            }
-            .sheet(isPresented: $showingAddSheet) {
-                AddTodoView()
-            }
-            .confirmationDialog("Clear Completed", isPresented: .constant(!showCompleted && !completedTodos.isEmpty), actions: {
-                Button("Remove All", role: .destructive) {
-                    for todo in completedTodos {
-                        modelContext.delete(todo)
-                    }
-                }
-                Button("Cancel", role: .cancel) {}
-            }, message: {
-                Text("Remove all \(completedTodos.count) completed tasks?")
-            })
         }
+        .navigationTitle("To-Do List")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                HStack {
+                    Picker("Filter", selection: $filterPriority) {
+                        Text("All").tag(nil as Priority?)
+                        Text("High").tag(Priority.high as Priority?)
+                        Text("Medium").tag(Priority.medium as Priority?)
+                        Text("Low").tag(Priority.low as Priority?)
+                    }
+                    .pickerStyle(.segmented)
+
+                    Button(action: toggleShowCompleted) {
+                        Image(systemName: showCompleted ? "checkmark.circle.fill" : "checkmark.circle")
+                    }
+
+                    Button(action: { showingAddSheet = true }) {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            if !showCompleted && !completedTodos.isEmpty {
+                ToolbarItem(placement: .destructiveAction) {
+                    Button("Clear Completed", role: .destructive) {
+                        showClearCompletedDialog = true
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showingAddSheet) {
+            AddTodoView()
+        }
+        .confirmationDialog("Clear Completed", isPresented: $showClearCompletedDialog, actions: {
+            Button("Remove All", role: .destructive) {
+                for todo in completedTodos {
+                    modelContext.delete(todo)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        }, message: {
+            Text("Remove all \(completedTodos.count) completed tasks?")
+        })
     }
 
     @ViewBuilder
@@ -215,8 +222,8 @@ struct AddTodoView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage("newTodoTitle") private var title = ""
-    @AppStorage("newTodoDescription") private var itemDescription = ""
+    @State private var title = ""
+    @State private var itemDescription = ""
     @State private var selectedPriority: Priority = .medium
     @State private var selectedDueDate: Date?
 

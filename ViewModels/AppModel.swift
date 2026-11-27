@@ -3,10 +3,24 @@ import SwiftData
 
 class AppModel: ObservableObject {
     static let container: ModelContainer = {
-        try! ModelContainer(
-            for: Todo.self, ScheduleItem.self, GymSession.self, Exercise.self, JournalEntry.self, Reminder.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: false)
-        )
+        let schema = Schema([Todo.self, ScheduleItem.self, GymSession.self, Exercise.self, JournalEntry.self, Reminder.self])
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        do {
+            return try ModelContainer(for: schema, configurations: [config])
+        } catch {
+            // Schema changed (e.g. description -> itemDescription) — delete old store and recreate
+            let url = config.url
+            try? FileManager.default.removeItem(at: url)
+            // Also remove auxiliary files
+            for ext in ["-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + ext))
+            }
+            do {
+                return try ModelContainer(for: schema, configurations: [config])
+            } catch {
+                fatalError("Failed to create ModelContainer after reset: \(error)")
+            }
+        }
     }()
 
     let modelContext: ModelContext

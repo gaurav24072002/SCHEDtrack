@@ -19,34 +19,32 @@ struct GymView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if gymSessions.isEmpty {
-                    emptyStateView
-                } else {
-                    listView
-                }
+        Group {
+            if gymSessions.isEmpty {
+                emptyStateView
+            } else {
+                listView
             }
-            .navigationTitle("Gym Schedule")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    HStack(spacing: 8) {
-                        Text("\(completedCount)/\(gymSessions.count)")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+        }
+        .navigationTitle("Gym Schedule")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                HStack(spacing: 8) {
+                    Text("\(completedCount)/\(gymSessions.count)")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
 
-                        Button(action: { showingAddSheet = true }) {
-                            Image(systemName: "plus")
-                        }
+                    Button(action: { showingAddSheet = true }) {
+                        Image(systemName: "plus")
                     }
                 }
             }
-            .sheet(isPresented: $showingAddSheet) {
-                AddGymSessionView()
-            }
-            .sheet(item: $editingSession) { session in
-                EditGymSessionView(gymSession: session)
-            }
+        }
+        .sheet(isPresented: $showingAddSheet) {
+            AddGymSessionView()
+        }
+        .sheet(item: $editingSession) { session in
+            EditGymSessionView(gymSession: session)
         }
     }
 
@@ -240,7 +238,7 @@ struct AddGymSessionView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage("newGymName") private var name = ""
+    @State private var name = ""
     @State private var selectedType: WorkoutType = .strength
     @State private var selectedIntensity: Intensity = .moderate
     @State private var selectedDay: DayOfWeek = .monday

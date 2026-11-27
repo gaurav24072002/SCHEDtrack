@@ -3,7 +3,7 @@ import SwiftData
 
 @Model
 final class JournalEntry {
-    var id: UUID
+    var id: UUID = UUID()
     var title: String
     var content: String
     var createdAt: Date
@@ -19,7 +19,6 @@ final class JournalEntry {
         tags: [String] = [],
         isFavorite: Bool = false
     ) {
-        self.id = UUID()
         self.title = title
         self.content = content
         self.mood = mood

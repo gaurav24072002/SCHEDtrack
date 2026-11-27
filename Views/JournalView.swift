@@ -13,58 +13,56 @@ struct JournalView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if entries.isEmpty {
-                    VStack(spacing: 20) {
-                        Image(systemName: "book")
-                            .font(.system(size: 60))
-                            .foregroundColor(.gray)
-                        Text("No journal entries yet")
-                            .font(.headline)
-                            .foregroundColor(.secondary)
-                        Text("Tap + to create your first entry")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                    }
-                } else {
-                    List {
-                        ForEach(filteredEntries) { entry in
-                            NavigationLink(destination: JournalDetailView(entry: entry)) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    HStack {
-                                        Text(entry.title).fontWeight(.medium)
-                                        Spacer()
-                                        if entry.isFavorite {
-                                            Image(systemName: "star.fill").foregroundColor(.yellow).font(.caption)
-                                        }
-                                    }
-                                    Text(entry.content).font(.caption).foregroundColor(.secondary).lineLimit(2)
-                                    HStack {
-                                        Text(entry.displayDate).font(.caption2).foregroundColor(.secondary)
-                                        if let mood = entry.mood {
-                                            Text(mood.rawValue).font(.caption)
-                                        }
-                                        Spacer()
-                                        Text(entry.timeAgo).font(.caption2).foregroundColor(.secondary)
+        Group {
+            if entries.isEmpty {
+                VStack(spacing: 20) {
+                    Image(systemName: "book")
+                        .font(.system(size: 60))
+                        .foregroundColor(.gray)
+                    Text("No journal entries yet")
+                        .font(.headline)
+                        .foregroundColor(.secondary)
+                    Text("Tap + to create your first entry")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+            } else {
+                List {
+                    ForEach(filteredEntries) { entry in
+                        NavigationLink(destination: JournalDetailView(entry: entry)) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text(entry.title).fontWeight(.medium)
+                                    Spacer()
+                                    if entry.isFavorite {
+                                        Image(systemName: "star.fill").foregroundColor(.yellow).font(.caption)
                                     }
                                 }
-                                .padding(.vertical, 4)
+                                Text(entry.content).font(.caption).foregroundColor(.secondary).lineLimit(2)
+                                HStack {
+                                    Text(entry.displayDate).font(.caption2).foregroundColor(.secondary)
+                                    if let mood = entry.mood {
+                                        Text(mood.rawValue).font(.caption)
+                                    }
+                                    Spacer()
+                                    Text(entry.timeAgo).font(.caption2).foregroundColor(.secondary)
+                                }
                             }
+                            .padding(.vertical, 4)
                         }
-                        .onDelete(perform: deleteEntries)
                     }
-                    .searchable(text: $searchText, prompt: "Search entries")
+                    .onDelete(perform: deleteEntries)
                 }
+                .searchable(text: $searchText, prompt: "Search entries")
             }
-            .navigationTitle("Journal")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { showingAddSheet = true } label: { Image(systemName: "plus") }
-                }
-            }
-            .sheet(isPresented: $showingAddSheet) { AddJournalEntryView() }
         }
+        .navigationTitle("Journal")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { showingAddSheet = true } label: { Image(systemName: "plus") }
+            }
+        }
+        .sheet(isPresented: $showingAddSheet) { AddJournalEntryView() }
     }
 
     private func deleteEntries(offsets: IndexSet) {
@@ -102,8 +100,6 @@ struct JournalDetailView: View {
             }
         }
         .navigationTitle(entry.title)
-        .onChange(of: entry.content) { _, new in entry.updatedAt = Date() }
-        .onChange(of: entry.title) { _, _ in entry.updatedAt = Date() }
     }
 }
 
