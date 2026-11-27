@@ -22,18 +22,18 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		F0CFF326596E43549ECB098A /* GymSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/GymSession.swift"; sourceTree = "<group>"; };
-		E0F73A6680854E86A8176974 /* JournalEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/JournalEntry.swift"; sourceTree = "<group>"; };
-		4F4A15BE3F6B448BA07C358A /* Reminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/Reminder.swift"; sourceTree = "<group>"; };
-		86BB3CB84A144B44BF4F6E97 /* ScheduleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/ScheduleItem.swift"; sourceTree = "<group>"; };
-		628C6F1BFE604F36BC9C822F /* Todo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/Todo.swift"; sourceTree = "<group>"; };
+		F0CFF326596E43549ECB098A /* GymSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymSession.swift; sourceTree = "<group>"; };
+		E0F73A6680854E86A8176974 /* JournalEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalEntry.swift; sourceTree = "<group>"; };
+		4F4A15BE3F6B448BA07C358A /* Reminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminder.swift; sourceTree = "<group>"; };
+		86BB3CB84A144B44BF4F6E97 /* ScheduleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleItem.swift; sourceTree = "<group>"; };
+		628C6F1BFE604F36BC9C822F /* Todo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Todo.swift; sourceTree = "<group>"; };
 		A6A1CCF62C9E46A28E05981F /* ProductivityApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProductivityApp.swift"; sourceTree = "<group>"; };
-		0205C5386B6741A7A69C5859 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViewModels/AppModel.swift"; sourceTree = "<group>"; };
-		A1B26961B8D94D2AA21519C5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/ContentView.swift"; sourceTree = "<group>"; };
-		81AB112E02CF471E8E13970A /* GymView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/GymView.swift"; sourceTree = "<group>"; };
-		2BB7DC4E432746AAA1AC26FA /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/JournalView.swift"; sourceTree = "<group>"; };
-		6A5C9ADAAADD4F88B54148E6 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/ScheduleView.swift"; sourceTree = "<group>"; };
-		EB86BD67AFDF4F388258DDD9 /* TodoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/TodoListView.swift"; sourceTree = "<group>"; };
+		0205C5386B6741A7A69C5859 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		A1B26961B8D94D2AA21519C5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		81AB112E02CF471E8E13970A /* GymView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymView.swift; sourceTree = "<group>"; };
+		2BB7DC4E432746AAA1AC26FA /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalView.swift; sourceTree = "<group>"; };
+		6A5C9ADAAADD4F88B54148E6 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
+		EB86BD67AFDF4F388258DDD9 /* TodoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoListView.swift; sourceTree = "<group>"; };
 		65B62DB494424859AE8FAEB1 /* SCHEDtrack.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SCHEDtrack.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
