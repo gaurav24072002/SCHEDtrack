@@ -3,9 +3,9 @@ import SwiftData
 
 struct TodoListView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \Todo.createdAt, order: .reverse) private var todos: [Todo]
-    @Query(filter: #Predicate<Todo> { $0.isCompleted == false }, sort: \Todo.priority, order: .forward) private var activeTodos: [Todo]
-    @Query(filter: #Predicate<Todo> { $0.isCompleted == true }, sort: \Todo.completedAt, order: .reverse) private var completedTodos: [Todo]
+    @Query(sort: \Todo.createdAt, order: .reverse) var todos: [Todo]
+    @Query(filter: #Predicate<Todo> { $0.isCompleted == false }, sort: \Todo.priority, order: .forward) var activeTodos: [Todo]
+    @Query(filter: #Predicate<Todo> { $0.isCompleted == true }, sort: \Todo.completedAt, order: .reverse) var completedTodos: [Todo]
     @AppStorage("showCompletedTodos") private var showCompleted = false
 
     @State private var showingAddSheet = false
@@ -32,9 +32,9 @@ struct TodoListView: View {
                     HStack {
                         Picker("Filter", selection: $filterPriority) {
                             Text("All").tag(nil as Priority?)
-                            Text("High").tag(.high)
-                            Text("Medium").tag(.medium)
-                            Text("Low").tag(.low)
+                            Text("High").tag(Priority.high as Priority?)
+                            Text("Medium").tag(Priority.medium as Priority?)
+                            Text("Low").tag(Priority.low as Priority?)
                         }
                         .pickerStyle(.segmented)
 
@@ -152,7 +152,7 @@ struct TodoRowView: View {
                     .strikethrough(todo.isCompleted)
                     .fontWeight(todo.isCompleted ? .regular : .medium)
 
-                if let description = todo.description, !description.isEmpty {
+                if let description = todo.itemDescription, !description.isEmpty {
                     Text(description)
                         .font(.caption)
                         .foregroundColor(.secondary)
@@ -216,7 +216,7 @@ struct AddTodoView: View {
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage("newTodoTitle") private var title = ""
-    @AppStorage("newTodoDescription") private var description = ""
+    @AppStorage("newTodoDescription") private var itemDescription = ""
     @State private var selectedPriority: Priority = .medium
     @State private var selectedDueDate: Date?
 
@@ -226,13 +226,13 @@ struct AddTodoView: View {
                 Section(header: Text("Task Details")) {
                     TextField("Task title", text: $title)
 
-                    TextEditor(text: $description)
+                    TextEditor(text: $itemDescription)
                         .frame(minHeight: 80)
                 }
 
                 Section(header: Text("Priority")) {
                     Picker("Priority Level", selection: $selectedPriority) {
-                        ForEach([.low, .medium, .high], id: \.self) { priority in
+                        ForEach([Priority.low, Priority.medium, Priority.high], id: \.self) { priority in
                             HStack {
                                 Image(systemName: priority.symbol)
                                     .foregroundColor(priority == .high ? .red : (priority == .medium ? .orange : .green))
@@ -271,7 +271,7 @@ struct AddTodoView: View {
 
     private func clearForm() {
         title = ""
-        description = ""
+        itemDescription = ""
         selectedPriority = .medium
         selectedDueDate = nil
     }
@@ -282,7 +282,7 @@ struct AddTodoView: View {
 
         let todo = Todo(
             title: trimmedTitle,
-            description: description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : description,
+            itemDescription: itemDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : itemDescription,
             priority: selectedPriority,
             dueDate: selectedDueDate
         )

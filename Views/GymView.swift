@@ -3,7 +3,7 @@ import SwiftData
 
 struct GymView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \GymSession.dayOfWeek) private var gymSessions: [GymSession]
+    @Query(sort: \GymSession.dayOfWeek) var gymSessions: [GymSession]
 
     @State private var showingAddSheet = false
     @State private var editingSession: GymSession?
@@ -148,7 +148,7 @@ struct SessionCard: View {
             }
         }
         .padding(12)
-        .background(Color(.secondarySystemBackground))
+        .background(Color(nsColor: .windowBackgroundColor))
         .cornerRadius(12)
         .contextMenu {
             Button(action: {}) {
@@ -220,7 +220,7 @@ struct ExerciseRow: View {
                 if let notes = exercise.notes, !notes.isEmpty {
                     Text("• \(notes)")
                         .font(.caption2)
-                        .foregroundColor(.tertiary)
+                        .foregroundColor(.secondary)
                 }
             }
 
@@ -354,7 +354,7 @@ struct AddGymSessionView: View {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { return }
 
-        let exerciseModels = exercises.compactMap { newExercise in
+        let exerciseModels: [Exercise] = exercises.compactMap { newExercise -> Exercise? in
             guard !newExercise.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
             return Exercise(
                 name: newExercise.name,

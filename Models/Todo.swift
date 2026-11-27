@@ -4,7 +4,7 @@ import SwiftData
 @Model
 final class Todo {
     var title: String
-    var description: String?
+    var itemDescription: String?
     var isCompleted: Bool
     var priority: Priority
     var createdAt: Date
@@ -16,12 +16,12 @@ final class Todo {
 
     init(
         title: String,
-        description: String? = nil,
+        itemDescription: String? = nil,
         priority: Priority = .medium,
         dueDate: Date? = nil
     ) {
         self.title = title
-        self.description = description
+        self.itemDescription = itemDescription
         self.priority = priority
         self.dueDate = dueDate
         self.createdAt = Date()
@@ -39,7 +39,11 @@ final class Todo {
     }
 }
 
-enum Priority: String, CaseIterable, Codable {
+enum Priority: String, CaseIterable, Codable, Comparable {
+    static func < (lhs: Priority, rhs: Priority) -> Bool {
+        let order: [Priority] = [.low, .medium, .high]
+        return (order.firstIndex(of: lhs) ?? 0) < (order.firstIndex(of: rhs) ?? 0)
+    }
     case low = "Low"
     case medium = "Medium"
     case high = "High"

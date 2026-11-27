@@ -3,7 +3,7 @@ import SwiftData
 
 struct ScheduleView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \ScheduleItem.dayOfWeek) private var scheduleItems: [ScheduleItem]
+    @Query(sort: \ScheduleItem.dayOfWeek) var scheduleItems: [ScheduleItem]
 
     @State private var showingAddSheet = false
     @State private var editingItem: ScheduleItem?
@@ -128,7 +128,7 @@ struct ScheduleItemRow: View {
                 Text(item.title)
                     .fontWeight(.medium)
 
-                if let description = item.description, !description.isEmpty {
+                if let description = item.itemDescription, !description.isEmpty {
                     Text(description)
                         .font(.caption)
                         .foregroundColor(.secondary)
@@ -156,7 +156,7 @@ struct AddScheduleItemView: View {
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage("newScheduleTitle") private var title = ""
-    @AppStorage("newScheduleDescription") private var description = ""
+    @AppStorage("newScheduleDescription") private var itemDescription = ""
     @State private var selectedDay: DayOfWeek = .monday
     @State private var startTimeHour = 9
     @State private var startTimeMinute = 0
@@ -171,7 +171,7 @@ struct AddScheduleItemView: View {
                 Section(header: Text("Event Details")) {
                     TextField("Event title", text: $title)
 
-                    TextEditor(text: $description)
+                    TextEditor(text: $itemDescription)
                         .frame(minHeight: 60)
                 }
 
@@ -255,7 +255,7 @@ struct AddScheduleItemView: View {
 
     private func clearForm() {
         title = ""
-        description = ""
+        itemDescription = ""
         selectedDay = .monday
         startTimeHour = 9
         startTimeMinute = 0
@@ -274,7 +274,7 @@ struct AddScheduleItemView: View {
 
         let scheduleItem = ScheduleItem(
             title: trimmedTitle,
-            description: description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : description,
+            itemDescription: itemDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : itemDescription,
             startTime: startMinutes,
             endTime: endMinutes,
             dayOfWeek: selectedDay,
@@ -293,7 +293,7 @@ struct EditScheduleItemView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var title: String
-    @State private var description: String
+    @State private var itemDescription: String
     @State private var selectedDay: DayOfWeek
     @State private var startTimeHour: Int
     @State private var startTimeMinute: Int
@@ -305,7 +305,7 @@ struct EditScheduleItemView: View {
     init(scheduleItem: ScheduleItem) {
         self.scheduleItem = scheduleItem
         _title = State(initialValue: scheduleItem.title)
-        _description = State(initialValue: scheduleItem.description ?? "")
+        _itemDescription = State(initialValue: scheduleItem.itemDescription ?? "")
         _selectedDay = State(initialValue: scheduleItem.dayOfWeek)
         _startTimeHour = State(initialValue: scheduleItem.startTimeMinutes / 60)
         _startTimeMinute = State(initialValue: scheduleItem.startTimeMinutes % 60)
@@ -320,7 +320,7 @@ struct EditScheduleItemView: View {
             Form {
                 Section(header: Text("Event Details")) {
                     TextField("Title", text: $title)
-                    TextEditor(text: $description)
+                    TextEditor(text: $itemDescription)
                         .frame(minHeight: 60)
                 }
 
@@ -365,7 +365,7 @@ struct EditScheduleItemView: View {
 
     private func saveChanges() {
         scheduleItem.title = title
-        scheduleItem.description = description.isEmpty ? nil : description
+        scheduleItem.itemDescription = itemDescription.isEmpty ? nil : itemDescription
         scheduleItem.dayOfWeek = selectedDay
         scheduleItem.colorRawValue = selectedColor.rawValue
         scheduleItem.isRecurring = isRecurring

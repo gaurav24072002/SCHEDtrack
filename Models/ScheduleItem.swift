@@ -5,7 +5,7 @@ import SwiftData
 @Model
 final class ScheduleItem {
     var title: String
-    var description: String?
+    var itemDescription: String?
     var startTimeMinutes: Int
     var endTimeMinutes: Int
     var dayOfWeek: DayOfWeek
@@ -18,7 +18,7 @@ final class ScheduleItem {
 
     init(
         title: String,
-        description: String? = nil,
+        itemDescription: String? = nil,
         startTime: Int,
         endTime: Int,
         dayOfWeek: DayOfWeek,
@@ -26,7 +26,7 @@ final class ScheduleItem {
         isRecurring: Bool = true
     ) {
         self.title = title
-        self.description = description
+        self.itemDescription = itemDescription
         self.startTimeMinutes = startTime
         self.endTimeMinutes = endTime
         self.dayOfWeek = dayOfWeek
@@ -55,7 +55,8 @@ final class ScheduleItem {
     }
 }
 
-enum DayOfWeek: Int, CaseIterable, Codable {
+enum DayOfWeek: Int, CaseIterable, Codable, Comparable {
+    static func < (lhs: DayOfWeek, rhs: DayOfWeek) -> Bool { lhs.rawValue < rhs.rawValue }
     case monday = 1
     case tuesday
     case wednesday
