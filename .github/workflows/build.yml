@@ -1,0 +1,54 @@
+name: Build SCHEDtrack
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version && swift --version
+
+      - name: Lint project
+        run: plutil -lint SCHEDtrack.xcodeproj/project.pbxproj
+
+      - name: Build Release
+        run: |
+          xcodebuild -project SCHEDtrack.xcodeproj \
+            -scheme SCHEDtrack \
+            -configuration Release \
+            -derivedDataPath build/DerivedData \
+            build 2>&1 | tail -30
+
+      - name: Verify .app exists
+        run: |
+          APP=$(find build/DerivedData -name "SCHEDtrack.app" -type d | head -1)
+          if [ -z "$APP" ]; then echo "❌ .app not found"; exit 1; fi
+          echo "✅ Built: $APP"
+          ls -lh "$APP/Contents/MacOS/SCHEDtrack"
+          codesign -dv "$APP" 2>&1 || true
+
+      - name: Create DMG
+        run: |
+          APP=$(find build/DerivedData -name "SCHEDtrack.app" -type d | head -1)
+          DMG_DIR="dmg"
+          rm -rf "$DMG_DIR" SCHEDtrack-1.0.dmg
+          mkdir -p "$DMG_DIR"
+          cp -R "$APP" "$DMG_DIR/"
+          ln -s /Applications "$DMG_DIR/Applications"
+          hdiutil create -volname "SCHEDtrack" -srcfolder "$DMG_DIR" -ov -format UDZO "SCHEDtrack-1.0.dmg"
+          ls -lh SCHEDtrack-1.0.dmg
+          rm -rf "$DMG_DIR" build
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCHEDtrack-1.0.dmg
+          path: SCHEDtrack-1.0.dmg
+          if-no-files-found: error
