@@ -182,34 +182,27 @@ struct AddScheduleItemView: View {
                 }
 
                 Section(header: Text("Time")) {
-                    HStack {
-                        Picker("Start", selection: $startTimeHour) {
-                            ForEach(0..<24, id: \.self) { hour in
-                                Text(String(format: "%02d:00", hour)).tag(hour)
-                            }
+                    Picker("Start Hour", selection: $startTimeHour) {
+                        ForEach(0..<24, id: \.self) { hour in
+                            Text(String(format: "%02d:00", hour)).tag(hour)
                         }
-
-                        Picker("Minutes", selection: $startTimeMinute) {
-                                Text("00").tag(0)
-                                Text("15").tag(15)
-                                Text("30").tag(30)
-                                Text("45").tag(45)
-                            }
                     }
-
-                    HStack {
-                        Picker("End", selection: $endTimeHour) {
-                            ForEach(0..<24, id: \.self) { hour in
-                                Text(String(format: "%02d:00", hour)).tag(hour)
-                            }
+                    Picker("Start Minutes", selection: $startTimeMinute) {
+                        Text("00").tag(0)
+                        Text("15").tag(15)
+                        Text("30").tag(30)
+                        Text("45").tag(45)
+                    }
+                    Picker("End Hour", selection: $endTimeHour) {
+                        ForEach(0..<24, id: \.self) { hour in
+                            Text(String(format: "%02d:00", hour)).tag(hour)
                         }
-
-                        Picker("Minutes", selection: $endTimeMinute) {
-                            Text("00").tag(0)
-                            Text("15").tag(15)
-                            Text("30").tag(30)
-                            Text("45").tag(45)
-                        }
+                    }
+                    Picker("End Minutes", selection: $endTimeMinute) {
+                        Text("00").tag(0)
+                        Text("15").tag(15)
+                        Text("30").tag(30)
+                        Text("45").tag(45)
                     }
                 }
 

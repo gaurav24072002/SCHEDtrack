@@ -30,23 +30,23 @@ struct TodoListView: View {
         .navigationTitle("To-Do List")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                HStack {
-                    Picker("Filter", selection: $filterPriority) {
-                        Text("All").tag(nil as Priority?)
-                        Text("High").tag(Priority.high as Priority?)
-                        Text("Medium").tag(Priority.medium as Priority?)
-                        Text("Low").tag(Priority.low as Priority?)
-                    }
-                    .pickerStyle(.segmented)
-
-                    Button(action: toggleShowCompleted) {
-                        Image(systemName: showCompleted ? "checkmark.circle.fill" : "checkmark.circle")
-                    }
-
-                    Button(action: { showingAddSheet = true }) {
-                        Image(systemName: "plus")
-                    }
+                Button(action: { showingAddSheet = true }) {
+                    Image(systemName: "plus")
                 }
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Button(action: toggleShowCompleted) {
+                    Image(systemName: showCompleted ? "checkmark.circle.fill" : "checkmark.circle")
+                }
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Picker("Filter", selection: $filterPriority) {
+                    Text("All").tag(nil as Priority?)
+                    Text("High").tag(Priority.high as Priority?)
+                    Text("Medium").tag(Priority.medium as Priority?)
+                    Text("Low").tag(Priority.low as Priority?)
+                }
+                .pickerStyle(.menu)
             }
             if !showCompleted && !completedTodos.isEmpty {
                 ToolbarItem(placement: .destructiveAction) {

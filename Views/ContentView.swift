@@ -28,12 +28,14 @@ struct ContentView: View {
 
     @ViewBuilder
     private var detailView: some View {
-        switch selectedTab {
-        case 0: TodoListView()
-        case 1: ScheduleView()
-        case 2: GymView()
-        case 3: JournalView()
-        default: TodoListView()
+        NavigationStack {
+            switch selectedTab {
+            case 0: TodoListView()
+            case 1: ScheduleView()
+            case 2: GymView()
+            case 3: JournalView()
+            default: TodoListView()
+            }
         }
     }
 }
