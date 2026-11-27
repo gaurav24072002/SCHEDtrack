@@ -11,6 +11,7 @@ class AppModel: ObservableObject {
 
     let modelContext: ModelContext
 
+    @MainActor
     init(context: ModelContext? = nil) {
         if let context {
             self.modelContext = context
