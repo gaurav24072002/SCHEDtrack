@@ -57,7 +57,6 @@
 				A6A1CCF62C9E46A28E05981F /* ProductivityApp.swift */,
                 A2BD21E54CE34845919C84A7 /* Products */,
             );
-            path = SCHEDtrack;
             sourceTree = "<group>";
         };
         3A758B759D9D4DE2B5396570 /* Models */ = {
